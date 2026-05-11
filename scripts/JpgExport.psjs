@@ -1,0 +1,56 @@
+const { app, core } = require('photoshop');
+const storage = require('uxp').storage;
+const fs = storage.localFileSystem;
+
+const projectFolderUrl = "file:/C:/your/path/here/";
+
+async function autoExport() {
+    if (app.documents.length === 0) return;
+
+    const doc = app.activeDocument;
+
+    await core.executeAsModal(async () => {
+        try {
+            const folder = await fs.getEntryWithUrl(projectFolderUrl);
+            const topLayer = doc.layers.find(layer => layer.visible);
+
+            if (!topLayer) throw new Error("No visible layer found.");
+
+            let fileName = "";
+            const layerName = topLayer.name.trim();
+			const manualMode = !isNaN(layerName) && !isNaN(parseFloat(layerName));
+
+            if (!manualMode) {
+                // Determine next number by checking existing files
+                const entries = await folder.getEntries();
+                let maxNumber = 0;
+
+                for (const entry of entries) {
+                    if (entry.isFile && entry.name.startsWith("pic") && entry.name.endsWith(".jpg")) {
+                        const num = parseInt(entry.name.replace("pic", "").replace(".jpg", ""));
+
+                        if (!isNaN(num) && num > maxNumber) maxNumber = num;
+                    }
+                }
+
+                const nextNum = (maxNumber + 1).toString().padStart(2, '0');
+                fileName = `pic${nextNum}.jpg`;
+            }
+            else {
+                const padded = layerName.padStart(2, '0');
+                fileName = `pic${padded}.jpg`;
+            }
+
+            const saveFile = await folder.createFile(fileName, { overwrite: true });
+
+            await doc.saveAs.jpg(saveFile, { quality: 11 }, true);
+
+            console.log(`Successfully exported: ${fileName}`);
+
+        } catch (e) {
+            await app.showAlert(`Export Failed: ${e.message}`);
+        }
+    }, { "commandName": `Export Incremental JPG` });
+}
+
+autoExport();

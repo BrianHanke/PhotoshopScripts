@@ -1,0 +1,14 @@
+const { app, core, action } = require('photoshop');
+
+async function newFromClipboard() {
+    await core.executeAsModal(async () => {
+        try {
+            await app.createDocument({ preset: "Clipboard" });
+            await action.batchPlay([{ "_obj": "paste" }], {});
+        } catch (e) {
+            console.error("Paste failed: ", e);
+        }
+    }, { "commandName": "New from Clipboard" });
+}
+
+newFromClipboard();

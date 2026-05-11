@@ -1,0 +1,17 @@
+const { app, core } = require('photoshop');
+
+async function closeAllWithoutSaving() {
+    await core.executeAsModal(async () => {
+        const docs = app.documents;
+
+        for (let i = docs.length - 1; i >= 0; i--) {
+            try {
+                await docs[i].close(saveOptions = "checkNo");
+            } catch (e) {
+                console.log("Could not close document " + i);
+            }
+        }
+    }, { "commandName": "Close All Without Saving" });
+}
+
+closeAllWithoutSaving();
