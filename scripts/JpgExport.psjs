@@ -2,7 +2,7 @@ const { app, core } = require('photoshop');
 const storage = require('uxp').storage;
 const fs = storage.localFileSystem;
 
-const projectFolderUrl = "file:/C:/your/path/here/";
+const projectFolderUrl = "file:///C:/your/path/here/";
 
 async function autoExport() {
     if (app.documents.length === 0) return;
